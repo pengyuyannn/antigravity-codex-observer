@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+STAGE="$(mktemp -d)"
+APP="$STAGE/Codex 观察窗.app"
+WORK="../work"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WORK/cache" "$WORK/Observer.iconset"
+cp Info.plist "$APP/Contents/"
+cp dashboard.html "$APP/Contents/Resources/"
+swift -module-cache-path "$WORK/cache" icon.swift "$WORK/Observer.iconset"
+iconutil -c icns "$WORK/Observer.iconset" -o "$APP/Contents/Resources/Observer.icns"
+swiftc -target arm64-apple-macos14.0 -module-cache-path "$WORK/cache" -O Monitor.swift main.swift -o "$APP/Contents/MacOS/CodexObserver"
+codesign --force --sign - "$APP"
+codesign --verify --strict "$APP"
+ditto --norsrc "$APP" "../Codex 观察窗.app"
+echo "构建完成"

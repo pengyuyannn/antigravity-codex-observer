@@ -1,0 +1,210 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--paper:#fff;--text:#172334;--muted:#66758b;--dim:#8693a6;--line:#e4e9f0;--accent:#305ded;--blue:#eaf0ff;--green:#098269;--mint:#e4f6ee;--red:#c34538;--pink:#fff0ef;--gold:#aa670e;--sand:#fff4df;--mono:"SF Mono",Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171c24;--paper:#202630;--text:#e6eaf1;--muted:#a7b4c5;--dim:#8d9aae;--line:#343c4c;--accent:#8ba8ff;--blue:#27375d;--green:#60d9b4;--mint:#173e36;--red:#ff948b;--pink:#4c2a2c;--gold:#ffc67a;--sand:#48371f}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-user-select:none;display:flex;flex-direction:column;height:100vh;overflow:hidden;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;border:none;background:none;outline:none}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}button{border-radius:7px;padding:6px 9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}button:hover{background:var(--bg);color:var(--accent)}button:active{opacity:.7}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header,.row,.tools,.between,.brand,.tabbar,.meta,footer{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+header{height:65px;flex:none;padding:0 21px;border-bottom:1px solid var(--line);gap:14px}
+.brand{font-weight:680;font-size:17px;letter-spacing:-.35px;gap:10px;white-space:nowrap}
+.logo{background:linear-gradient(140deg,#507aff,#2447cf);color:white;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;box-shadow:0 2px 4px #214fc226}.logo svg{height:24px;width:24px;stroke-width:2}
+#connection{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:100%;display:inline-block;flex:none;background:var(--dim)}.online{background:#12b589;box-shadow:0 0 0 3px var(--mint)}
+.tools{gap:4px;color:var(--muted)}.tools button{padding:8px}.tools .on{background:var(--blue);color:var(--accent)}
+#quota{display:flex;gap:18px;font-size:11px;color:var(--muted);padding-right:16px;border-right:1px solid var(--line)}.quota{display:grid;grid-template-columns:1fr auto;gap:5px 10px;min-width:85px}.quota b{color:var(--text);font-weight:600}
+.track{grid-column:1/-1;background:var(--line);height:4px;border-radius:10px;overflow:hidden}.track i{display:block;height:100%;background:var(--accent);border-radius:10px}
+main{display:flex;min-height:0;flex:1}
+aside{width:34%;min-width:314px;max-width:390px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line)}
+.filters{padding:18px 16px 10px}.filters h2{font-size:16px;margin:0;font-weight:650}.filters select{color:var(--muted);max-width:55%;font-size:12px;text-overflow:ellipsis}
+.search{margin:14px 0 11px;background:var(--paper);padding:0 9px;height:33px;border:1px solid var(--line);border-radius:8px;color:var(--dim);gap:5px}.search input{width:100%;outline:none;color:var(--text)}
+#states{display:flex;gap:4px}#states button{padding:6px 8px;color:var(--muted);font-size:12px;flex-grow:1}#states .active{color:var(--accent);background:var(--blue);font-weight:650}
+#list,#detail{overflow:auto;min-height:0;flex:1;overscroll-behavior:contain}#list{padding:0 11px 16px}.section{font-size:11px;font-weight:550;color:var(--muted);padding:8px 9px;letter-spacing:.45px}
+.session{border-radius:11px;border:1px solid transparent;display:block;width:100%;padding:11px 12px;text-align:left;white-space:normal;margin-bottom:3px}
+.session:hover{background:var(--paper);color:var(--text)}.session.selected{background:var(--paper);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 2px 7px #1635700b}
+.session .topic{line-height:1.5;margin:7px 0 8px;font-weight:560;font-size:13.5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.small,.meta{font-size:11.5px;color:var(--muted);font-weight:400}.meta{gap:6px}.mono{font-family:var(--mono);font-size:11px}.ell{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.badge{font-size:11px;color:var(--green);background:var(--mint);display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:6px;font-weight:550;white-space:nowrap}.badge .dot{width:6px;height:6px;background:currentColor}
+.live{color:var(--accent);background:var(--blue)}.live .dot{animation:pulse 1.6s infinite}.failed,.aborted{color:var(--red);background:var(--pink)}.unknown,.recent{color:var(--gold);background:var(--sand)}
+@keyframes pulse{50%{opacity:.3}}#detail{padding:23px 28px 35px}article{max-width:870px;margin:auto}
+h1{font-size:20px;margin:13px 0 9px;line-height:1.45;letter-spacing:-.4px;overflow-wrap:anywhere}h1,.select,.body,.event{-webkit-user-select:text}
+.project{font-size:12px;color:var(--muted);gap:7px}.project svg{width:14px}.project span{direction:rtl;text-align:left;unicode-bidi:plaintext}
+.metrics{display:grid;grid-template-columns:1fr 1.13fr 1fr;margin:21px 0 18px;padding:15px 0;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+.metric{padding:0 16px;min-width:0}.metric+.metric{border-left:1px solid var(--line)}.value{font-size:19px;line-height:1.4;font-weight:610;margin:4px 0;letter-spacing:-.4px}
+.tabbar{gap:21px;border-bottom:1px solid var(--line)}.tabbar button{font-weight:550;color:var(--muted);border-radius:0;padding:9px 0 11px;border-bottom:2px solid transparent}.tabbar .active{color:var(--accent);border-color:var(--accent)}
+.tabbar button:hover{background:transparent;color:var(--accent)}.subhead{margin:17px 0 10px;font-size:12px;color:var(--muted)}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.82}.body code,.body pre{background:var(--bg);font:12px/1.6 var(--mono);border-radius:5px;padding:2px 4px;white-space:pre-wrap}.body pre{padding:12px}.body h3{margin:12px 0 4px;font-size:15px}.body b{font-weight:650}
+.notice{font-size:12px;line-height:1.65;overflow-wrap:anywhere;padding:10px 13px;border-radius:8px;margin-bottom:12px;white-space:pre-wrap}
+.event{display:flex;gap:12px;align-items:flex-start;position:relative;font-size:13px;line-height:1.7;padding:8px 0}.event .mono{width:57px;flex:none;color:var(--dim);line-height:22px}
+.event i{background:var(--paper);width:11px;height:11px;border:2px solid var(--accent);border-radius:50%;margin-top:5px;flex:none}.event:before{content:"";position:absolute;top:24px;bottom:-13px;left:74px;width:1px;background:var(--line)}.event:last-child:before{display:none}.event div{overflow-wrap:anywhere;white-space:pre-wrap}.event.call i,.event.return i{border-color:var(--dim)}.event.done i{border-color:var(--green)}.event.error i{border-color:var(--red)}.event.return{color:var(--muted)}
+.field{display:flex;gap:12px;border-bottom:1px solid var(--line);line-height:1.7;padding:10px 0;overflow-wrap:anywhere}.field label{color:var(--muted);min-width:82px}
+.outline{font-size:12px;border:1px solid var(--line);color:var(--muted);background:var(--paper)}.empty{padding:55px 15px;text-align:center;color:var(--muted);line-height:1.8}.empty svg{height:32px;width:32px;margin-bottom:10px}.empty strong{font-size:15px;color:var(--text)}
+footer{height:30px;flex:none;padding:0 17px;font-size:11px;border-top:1px solid var(--line);color:var(--muted);background:var(--paper)}footer svg{width:13px;height:13px}
+#toast{position:fixed;bottom:45px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--paper);padding:8px 15px;border-radius:9px;display:none}
+#back{display:none}#banner{padding:8px 15px;background:var(--sand);color:var(--gold);font-size:12px}#banner:empty{display:none}
+@media(max-width:990px){#quota>span{display:none}}
+@media(max-width:900px){#quota{display:none}#detail{padding:17px}.metric{padding:0 10px}.value{font-size:16px}.tabbar{gap:16px}}
+@media(max-width:680px){header{height:55px;padding:0 12px;gap:5px}.brand{font-size:15px;gap:7px}.logo{width:28px;height:28px}aside{width:100%;max-width:none;border:0}#connection,#footInfo,.pinlabel{display:none}#detail{display:none}.inspect aside{display:none}.inspect #detail{display:block}#back{display:flex;padding:5px}.inspect #back{display:flex}.metrics{margin:13px 0}.metric{padding:0 8px}.small{font-size:11px}.tabbar{gap:14px}h1{font-size:17px}.value{font-size:15px}}
+</style></head><body>
+<header><div class="brand"><div class="logo" id="logo"></div>Codex 观察窗</div><div id="connection"></div><div class="grow"></div>
+<div id="quota"></div><div class="tools"><button id="pin" title="窗口置顶"></button><button id="compact" title="切换窄窗 / 展开"></button><button id="hide" title="隐藏任务内容"></button><button id="refresh" title="立即刷新 ⌘R"></button></div></header>
+<div id="banner"></div>
+<main><aside><div class="filters"><div class="between"><h2>会话记录</h2><select id="group" aria-label="按 Antigravity 对话筛选"><option value="">全部对话</option></select></div>
+<div class="search row"><span id="glass"></span><input id="query" placeholder="搜索任务、目录或会话 ID" type="search" aria-label="搜索"></div>
+<div id="states"></div></div><div id="list"></div></aside>
+<div id="detail"><div class="empty">正在读取本机会话…</div></div></main>
+<footer><span id="shield"></span><span>仅本机读取</span><span class="grow"></span><span id="footInfo"></span><span id="clock"></span></footer>
+<div id="toast"></div><script>
+'use strict'
+const $=id=>document.getElementById(id)
+const paths={pulse:'M2 12h4l3-8 5 16 3-8h5',pin:'M9 3h6l-1 7 4 4v2H6v-2l4-4zM12 16v5',compact:'M3 4h18v16H3zM14 4v16',hide:'M3 3l18 18M10 5Q16 3 22 12l-3 4M15 19Q7 21 2 12l4-5M10 10q-2 5 4 4',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',search:'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',folder:'M2 6V5h8l2 3h10v11H2z',copy:'M8 8h12v13H8zM16 5V3H4v13h1',left:'M15 5l-7 7 7 7',shield:'M12 2l8 4v5q0 7-8 11-8-4-8-11V6zM8 12l3 3 5-6',inbox:'M3 13l3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5'}
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+const send=(action,obj={})=>window.webkit.messageHandlers.bridge.postMessage({action,...obj})
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const fmt=n=>n==null?'—':n.toLocaleString('en-US')
+const pad=n=>('0'+n).slice(-2)
+function tm(t,seconds=false){if(!t)return '—';const d=new Date(t*1000);return pad(d.getHours())+':'+pad(d.getMinutes())+(seconds?':'+pad(d.getSeconds()):'')}
+function date(t){if(!t)return '时间未知';let d=new Date(t*1000);return (d.getMonth()+1)+'月'+d.getDate()+'日'}
+const full=t=>t?new Date(t*1000).getFullYear()+'年'+date(t)+' '+tm(t,true):'—'
+function duration(n){if(n<0||!Number.isFinite(n))return '—';n=Math.floor(n);return (n>=3600?Math.floor(n/3600)+'时':'')+(n>=60?Math.floor(n/60)%60+'分':'')+(n%60)+'秒'}
+function topic(s){
+ const lines=s.title.split(/\n/).map(x=>x.trim().replace(/^#+\s*|[*\x60]/g,'')).filter(x=>x&&!/^(role|objective|任务说明|任务目标|角色|背景|任务$|context|<)/i.test(x))
+ let text=lines.find(x=>!/^你是|^你将|^you are/i.test(x)&&x.length>=8)||lines[0]||'Codex CLI 任务'
+ return text.replace(/^\s*[-•]\s*/,'').split(/[。！？]/)[0].slice(0,100)||'Codex CLI 任务'
+}
+function rich(s){
+ return esc(s).split('\x60\x60\x60').map((x,i)=>i%2?'<pre>'+x.replace(/^[\w+-]*\n/,'')+'</pre>':x.replace(/^#{1,5} (.+)\n?/gm,'<h3>$1</h3>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/\x60([^\x60\n]+)\x60/g,'<code>$1</code>')).join('')
+}
+const labels={live:'运行中',recent:'刚有活动',done:'已完成',unknown:'未确认',failed:'失败',aborted:'已中止'}
+const badge=s=>'<span class="badge '+s.state+'"><i class="dot"></i>'+labels[s.state]+'</span>'
+let data={sessions:[]},now=0,selected='',state='all',tab='summary',hidden=false,toastTimer,renderKey=''
+function toast(text){$('toast').textContent=text;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',1500)}
+function tick(t){
+ now=t
+ $('clock').textContent='每 2 秒刷新 · '+tm(t,true)
+ document.querySelectorAll('[data-since]').forEach(el=>el.textContent=duration(now-Number(el.dataset.since)))
+}
+function quotas(){
+ const s=data.sessions.filter(x=>x.quotaTime>0).sort((a,b)=>b.quotaTime-a.quotaTime)[0]
+ $('quota').innerHTML=s?['short','weekly'].map(k=>{
+  const n=s[k],reset=s[k+'Reset'];if(n==null||reset&&reset<now)return ''
+  return '<div class="quota" title="账户用量快照 · '+full(s.quotaTime)+'&#10;重置时间 '+full(reset)+'"><span>'+(k=='short'?'5 小时':'7 天')+'已用</span><b>'+n+'%</b><div class="track"><i style="width:'+Math.min(100,n)+'%"></i></div></div>'
+ }).join(''):''
+ if($('quota').innerHTML)$('quota').insertAdjacentHTML('afterbegin','<span title="最近一次额度快照" style="align-self:center">'+date(s.quotaTime)+' '+tm(s.quotaTime)+' 快照</span>')
+}
+function update(x,t){
+ const incoming=x.sessions.find(s=>s.state==='live'&&!data.sessions.some(z=>z.id===s.id&&z.state==='live'))
+ if(incoming&&data.sessions.length&&state==='all'&&!$('query').value&&!$('group').value){
+  $('list').scrollTop=0
+  if(!$('detail').scrollTop&&tab==='summary'&&!document.body.classList.contains('inspect'))selected=incoming.id
+  else toast('新会话已启动，点击“活跃”查看')
+ }
+ data=x;now=t
+ $('connection').innerHTML='<i class="dot '+(x.ag?'online':'')+'"></i>Antigravity '+(!x.available?'进程未知':x.ag?'已打开':'未打开')
+ $('banner').textContent=x.warning||(x.pending?x.pending+' 个 Codex 进程暂未匹配到会话 ID':'')
+ $('footInfo').textContent='Antigravity · '+x.sessions.length+' 个会话'
+ const g=$('group'),old=g.value,groups=new Map(x.sessions.map(s=>[s.conversation||'pid',s.group]))
+ g.innerHTML='<option value="">全部对话</option>'+Array.from(groups,([k,v])=>'<option value="'+esc(k)+'">'+esc(hidden?'对话 '+k.slice(0,6):v)+'</option>').join('')
+ g.value=groups.has(old)?old:''
+ quotas();render();tick(t)
+}
+const active=s=>['live','recent'].includes(s.state)
+function render(){
+ const q=$('query').value.trim().toLowerCase(),group=$('group').value
+ const base=data.sessions.filter(s=>(!group||(s.conversation||'pid')===group)&&(!q||[s.id,s.task,s.model,...(hidden?[]:[s.title,s.group,s.cwd])].join(' ').toLowerCase().includes(q)))
+ const filters={all:base,live:base.filter(active),bad:base.filter(s=>['failed','aborted','unknown'].includes(s.state))}
+ $('states').innerHTML=Object.keys(filters).map((k,i)=>'<button class="'+(k===state?'active':'')+'" data-filter="'+k+'">'+['全部','活跃','需关注'][i]+' '+filters[k].length+'</button>').join('')
+ const rows=filters[state]
+ let current=rows.find(s=>s.id===selected)
+ if(!current){current=rows[0];selected=current?.id||'';tab='summary';document.body.classList.remove('inspect')}
+ let previous=''
+ $('list').innerHTML=rows.map(s=>{
+  let section=active(s)?'正在活动':date(s.start)==date(now)&&Math.abs(now-s.start)<86400?'今天':date(s.start)
+  let heading=previous==section?'':'<div class="section">'+section+'</div>';previous=section
+  return heading+'<button data-id="'+esc(s.id)+'" class="session '+(s.id===selected?'selected':'')+'"><div class="between"><div class="meta grow">'+badge(s)+'<span class="ell">'+esc(hidden?'Codex':s.group)+'</span></div><span class="small">'+tm(s.start)+'</span></div><div class="topic">'+esc(hidden?'会话 '+s.id.slice(0,13):topic(s))+'</div><div class="between small"><span class="ell">'+esc(s.model||'Codex CLI')+'</span><span class="mono">'+(s.task?'#'+esc(s.task):s.id.slice(0,8))+'</span></div></button>'
+ }).join('')||'<div class="empty">'+icon('inbox')+'<br>'+(q||group||state!='all'?'没有符合条件的会话':'暂无调用记录')+'</div>'
+ const key=JSON.stringify([current,tab,hidden])
+ if(key!==renderKey){
+  const detail=$('detail'),y=detail.scrollTop,old=detail.dataset.key
+  detail.dataset.key=selected+tab;renderKey=key
+  detail.innerHTML=current?view(current):'<div class="empty">'+icon('pulse')+'<br><strong>'+(data.sessions.length?'没有匹配的会话':'等待 Antigravity 调用 Codex CLI')+'</strong><br>'+(data.sessions.length?'切换筛选条件即可查看其他会话。':'检测到新会话后，会自动显示在这里。')+'</div>'
+  detail.scrollTop=old===selected+tab?y:0
+ }
+ tick(now)
+}
+function field(label,v){return '<div class="field"><label>'+label+'</label><span class="select">'+esc(v??'—')+'</span></div>'}
+function metric(label,value,sub){return '<div class="metric"><div class="small">'+label+'</div><div class="value ell">'+value+'</div><div class="small ell">'+sub+'</div></div>'}
+function view(s){
+ const time=s.hasLog&&s.end&&s.start?duration(s.end-s.start):s.hasLog&&s.state==='live'&&s.start?'<span data-since="'+s.start+'"></span>':'—'
+ const progress=s.events.filter(e=>e.type=='message').at(-1)?.text
+ const content=s.output||progress||''
+ const ratio=s.limit&&s.context!=null?(100*s.context/s.limit).toFixed(1)+'%':'—'
+ let body='<div class="subhead between"><span>'+(s.output?'最终回复':progress?'最近进展':'会话状态')+'</span>'+(content&&!hidden?'<button class="outline" data-do="copy">'+icon('copy')+'复制</button>':'')+'</div>'
+ if(hidden)body+='<div class="empty">'+icon('hide')+'<br>已隐藏任务内容</div>'
+ else if(content)body+='<div class="body">'+rich(content)+'</div>'
+ else body+='<div class="body small">'+(active(s)?'等待 Codex 写入回复…':'此会话没有记录最终回复。')+'</div>'
+ if(tab=='prompt'){
+  body='<div class="subhead">任务开头 · 最多展示 1,500 字符</div>'+(hidden?'<div class="empty">已隐藏任务内容</div>':'<div class="body">'+esc(s.title||'暂无任务文本')+'</div>')
+ }
+ if(tab=='events'){
+  const events=s.events.slice().reverse()
+  body='<div class="subhead">从新到旧 · '+events.length+' 条事件'+(s.truncated?' · 长记录仅展示部分事件':'')+'</div>'+events.map(e=>'<div class="event '+e.type+'"><span class="mono">'+tm(e.time,true)+'</span><i></i><div>'+({call:'调用 · ',return:'返回 · ',message:'',start:'',done:'',error:'错误 · '}[e.type]||'')+esc(hidden&&['message','error','call','return'].includes(e.type)?'内容已隐藏':e.text)+'</div></div>').join('')
+  if(!events.length)body+='<div class="empty">暂无事件记录</div>'
+ }
+ if(tab=='info'){
+  body='<div class="subhead between"><span>'+esc(s.source)+'</span><button class="outline" data-do="id">'+icon('copy')+'复制 ID</button></div>'+
+  field('会话 ID',s.id)+field('任务编号',s.task?'#'+s.task:'—')+field('对话 ID',s.conversation||'—')+field('模型',s.model+'  '+s.effort)+field('CLI 版本',s.version)+field('启动时间',full(s.start))+field('最后事件',full(s.last))+field('进程 PID',s.pid)+field('退出码',s.code)+field('输入 / 输出',fmt(s.input)+' / '+fmt(s.out))+field('缓存输入',fmt(s.cached))+field('最近请求',fmt(s.context)+' / '+fmt(s.limit))+
+  (hidden?'':field('工作目录',s.cwd)+'<div class="row subhead">'+(s.hasLog?'<button class="outline" data-do="log">定位 Codex 日志</button>':'')+(s.hasTask?'<button class="outline" data-do="task">定位 Antigravity 日志</button>':'')+'</div>')
+ }
+ let note=s.state=='failed'?'调用失败'+(s.code!=null?' · 退出码 '+s.code:''):s.state=='unknown'?'没有结束回执，当前无法确认是否仍在运行。':s.state=='recent'?'刚有日志更新，尚未确认进程。':s.state=='live'?(s.tool&&!hidden?'正在调用 '+s.tool:'进程运行中')+' · PID '+s.pid+' · 最后事件 '+tm(s.last,true):s.state=='aborted'?'执行已中止':''
+ if(note&&!hidden&&s.issue)note+='\n'+s.issue
+ return '<article><div class="between"><div class="row grow"><button id="back" data-do="back">'+icon('left')+'</button>'+badge(s)+'<span class="small ell">'+esc(hidden?'Codex CLI':s.group)+(s.task?' · #'+esc(s.task):'')+'</span></div><span class="small">'+date(s.start)+' '+tm(s.start,true)+'</span></div>'+
+ '<h1>'+esc(hidden?'会话 '+s.id.slice(0,13):topic(s))+'</h1><div class="project row">'+icon('folder')+'<span class="ell">'+esc(hidden?'目录已隐藏':s.cwd.replace(/^\/Users\/[^/]+/,'~')||'目录未知')+'</span></div>'+
+ '<div class="metrics">'+metric('运行时长',time,esc(s.model||'Codex CLI'))+metric('累计 Token',fmt(s.total),'输出 '+fmt(s.out))+metric('上下文估算',ratio,'最近请求 '+fmt(s.context))+'</div>'+
+ (note?'<div class="notice select '+s.state+'">'+esc(note)+'</div>':'')+
+ '<div class="tabbar">'+['summary','events','prompt','info'].map((k,i)=>'<button data-tab="'+k+'" class="'+(tab==k?'active':'')+'">'+[active(s)?'当前进展':'任务结果','执行过程','派单内容','会话信息'][i]+'</button>').join('')+'</div>'+body+'</article>'
+}
+$('logo').innerHTML=icon('pulse');$('glass').innerHTML=icon('search');$('shield').innerHTML=icon('shield')
+for(const k of ['pin','compact','hide','refresh'])$(k).innerHTML=icon(k)+(k=='pin'?'<span class="pinlabel">置顶</span>':'')
+$('pin').onclick=()=>{$('pin').classList.toggle('on');send('pin')}
+$('compact').onclick=()=>send('compact')
+$('hide').onclick=()=>{hidden=!hidden;$('hide').classList.toggle('on',hidden);$('hide').title=hidden?'显示任务内容':'隐藏任务内容';$('query').value='';update(data,now)}
+$('refresh').onclick=()=>{send('refresh');toast('正在刷新…')}
+$('query').oninput=render;$('group').onchange=render
+$('states').onclick=e=>{const k=e.target.closest('button')?.dataset.filter;if(k){state=k;selected='';render();$('list').scrollTop=0}}
+$('list').onclick=e=>{const k=e.target.closest('button')?.dataset.id;if(k){selected=k;tab='summary';document.body.classList.add('inspect');render()}}
+$('detail').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.tab){tab=b.dataset.tab;render();return}
+ const s=data.sessions.find(x=>x.id==selected)
+ switch(b.dataset.do){
+ case 'back':document.body.classList.remove('inspect');break
+ case 'copy':send('copy',{text:s.output||s.events.filter(x=>x.type=='message').at(-1)?.text||''});toast('已复制');break
+ case 'id':send('copy',{text:s.id});toast('已复制会话 ID');break
+ case 'log':case 'task':send('reveal',{id:selected,kind:b.dataset.do});break
+ }
+}
+document.onkeydown=e=>{if(e.key==='Escape'){document.body.classList.remove('inspect');$('query').value='';render()}if(e.metaKey&&e.key==='f'){$('query').focus();e.preventDefault()}}
+function smokeTest(){
+ if(!data.sessions.length)return false
+ const n=data.sessions.length
+ $('group').value='';$('query').value='';render()
+ document.querySelector('[data-filter="bad"]').click()
+ if(document.querySelectorAll('.session').length!==data.sessions.filter(s=>['failed','aborted','unknown'].includes(s.state)).length)return false
+ document.querySelector('[data-filter="all"]').click()
+ document.querySelector('.session').click()
+ document.querySelector('[data-tab="events"]').click()
+ if(!document.querySelector('.tabbar .active')||tab!='events')return false
+ document.querySelector('[data-tab="info"]').click()
+ if(!document.querySelector('.field'))return false
+ document.querySelector('[data-tab="prompt"]').click()
+ if(!document.querySelector('.body'))return false
+ $('query').value='no-matching-session-9999';render()
+ if(document.querySelector('.session'))return false
+ $('query').value='';render()
+ $('hide').click()
+ return hidden&&document.querySelectorAll('.session').length===n&&!document.querySelector('.body')&&document.body.scrollWidth<=window.innerWidth
+}
+</script></body></html>

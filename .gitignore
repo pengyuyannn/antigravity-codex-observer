@@ -1,0 +1,7 @@
+.DS_Store
+/work/
+*.app/
+*.jsonl
+*.sqlite*
+*.log
+.env*
