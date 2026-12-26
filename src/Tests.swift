@@ -56,6 +56,14 @@ struct Tests {
         lost.resolve(nil,nil,now:14);precondition(lost.state=="recent")
         var stale=Session();stale.last=10
         stale.resolve(nil,nil,now:30);precondition(stale.state=="unknown")
+        let prompt=String(repeating:"中文 & <text> 🧪\n",count:260000)+"最后一行\n"
+        let record:Dict=["type":"response_item","payload":["type":"message","role":"user","content":[["text":prompt]]]]
+        let file=home.appendingPathComponent("long.jsonl")
+        try JSONSerialization.data(withJSONObject:record).write(to:file)
+        var longSession=Session()
+        longSession.parse(file)
+        precondition(longSession.truncated && longSession.title==prompt)
+        print("PASS: complete prompt",prompt.utf8.count,"bytes")
         print("PASS: process ancestry, concurrent workers, incomplete JSON, receipt precedence, missing and stale logs")
     }
 }

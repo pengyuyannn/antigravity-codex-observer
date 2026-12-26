@@ -96,6 +96,28 @@ func epoch(_ a:Any?) -> Double {
 struct Event:Codable {
     var time:Double, type:String, text:String
 }
+func promptText(_ a:Dict) -> String? {
+    let p=dictionary(a["payload"])
+    if str(a["type"])=="event_msg",str(p["type"])=="user_message" {return p["message"] as? String}
+    guard str(a["type"])=="response_item",str(p["role"])=="user",str(p["type"])=="message" else {return nil}
+    let raw=(p["content"] as? [Dict] ?? []).compactMap{$0["text"] as? String}.joined(separator:"\n")
+    let text=raw.trimmingCharacters(in:.whitespacesAndNewlines)
+    guard !text.isEmpty,!text.hasPrefix("<environment_context>"),!text.hasPrefix("<permissions "),!text.hasPrefix("# AGENTS.md instructions for ") else {return nil}
+    return raw
+}
+// The first user message can straddle the bounded event preview or lie outside it.
+func firstPrompt(_ url:URL) -> String {
+    guard let f=fopen(url.path,"r") else {return ""}
+    var buf:UnsafeMutablePointer<CChar>?
+    var capacity=0
+    defer {free(buf);fclose(f)}
+    while true {
+        let n=getline(&buf,&capacity,f)
+        guard n>0,let line=buf else {return ""}
+        if let a=(try? JSONSerialization.jsonObject(with:Data(bytes:line,count:n))) as? Dict,
+           let msg=promptText(a),!msg.isEmpty {return msg}
+    }
+}
 struct Session:Codable {
     var id="", conversation="", group="", task="", title="", model="", cwd="", effort="", version=""
     var state="unknown", issue="", output="", source="", tool=""
@@ -115,11 +137,13 @@ struct Session:Codable {
         guard let data=readEdges(url,head:512*1024,tail:3*1024*1024) else {return}
         hasLog=true
         truncated=(Stamp(url)?.size ?? 0)>data.count
+        if truncated {title=firstPrompt(url)}
         var pending=[String:String]()
         for line in data.split(separator:10) {
             guard let a=(try? JSONSerialization.jsonObject(with:Data(line))) as? Dict else {continue}
             let p=dictionary(a["payload"]), kind=str(a["type"]), t=str(p["type"])
             if kind=="world_state" || (kind=="event_msg" && t=="item_completed") {continue}
+            if title.isEmpty,let msg=promptText(a) {title=msg}
             let time=epoch(a["timestamp"])
             last=max(time,last)
             func add(_ type:String,_ text:String) {
@@ -137,7 +161,6 @@ struct Session:Codable {
             case "response_item":
                 if t=="message" {
                     let msg=(p["content"] as? [Dict] ?? []).map{str($0["text"])}.joined(separator:"\n").trimmingCharacters(in:.whitespacesAndNewlines)
-                    if str(p["role"])=="user",title.isEmpty,!msg.hasPrefix("<environment_context>"),!msg.hasPrefix("<permissions ") {title=String(msg.prefix(4000))}
                     if str(p["role"])=="assistant" {
                         if str(p["phase"])=="final_answer" {output=String(msg.prefix(80000))}
                         else {add("message",msg)}
@@ -165,8 +188,6 @@ struct Session:Codable {
                     state="aborted";end=time;add("error","本轮已中止")
                 case "error":
                     issue=String(str(p["message"]).prefix(360));state="failed";add("error",issue)
-                case "user_message":
-                    if title.isEmpty {title=String(str(p["message"]).prefix(4000))}
                 case "agent_message":
                     if output.isEmpty {output=String(str(p["message"]).prefix(80000))}
                 case "token_count":
@@ -315,7 +336,7 @@ class Monitor {
         if !ids.isEmpty {
             let database=list(codex).filter{$0.lastPathComponent.hasPrefix("state_") && $0.pathExtension=="sqlite"}.sorted{$0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedDescending}.first
             let keys=ids.filter{UUID(uuidString:$0) != nil}.map{"'\($0)'"}.joined(separator:",")
-            if let db=database,let table=query(db,"SELECT id,rollout_path,substr(title,1,1500) FROM threads WHERE id IN (\(keys))") {
+            if let db=database,let table=query(db,"SELECT id,rollout_path,coalesce(nullif(first_user_message,''),title) FROM threads WHERE id IN (\(keys))") {
                 for row in table {
                     if row[1].hasPrefix(codex.path+"/sessions/") && row[1].hasSuffix(row[0]+".jsonl") {paths[row[0]]=URL(fileURLWithPath:row[1])}
                     prompts[row[0]]=row[2]
@@ -351,7 +372,7 @@ class Monitor {
             s.resolve(task,live.ids[id],now:frame.time)
             s.group=titles[s.conversation] ?? (s.conversation.isEmpty ? "Antigravity 进程" : String(s.conversation.prefix(8)))
             s.source=task==nil ? "进程关联" : "任务日志"
-            if let value=prompts[id],!value.isEmpty {s.title=value}
+            if s.title.isEmpty,let value=prompts[id],!value.isEmpty {s.title=value}
             if s.start==0 {s.start=s.last}
             frame.sessions.append(s)
         }

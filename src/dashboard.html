@@ -146,7 +146,7 @@ function view(s){
  else if(content)body+='<div class="body">'+rich(content)+'</div>'
  else body+='<div class="body small">'+(active(s)?'等待 Codex 写入回复…':'此会话没有记录最终回复。')+'</div>'
  if(tab=='prompt'){
-  body='<div class="subhead">任务开头 · 最多展示 1,500 字符</div>'+(hidden?'<div class="empty">已隐藏任务内容</div>':'<div class="body">'+esc(s.title||'暂无任务文本')+'</div>')
+  body='<div class="subhead between">完整派单内容'+(!hidden&&s.title?'<button class="outline" data-do="promptCopy">'+icon('copy')+'复制全文</button>':'')+'</div>'+(hidden?'<div class="empty">已隐藏任务内容</div>':'<div class="body">'+esc(s.title||'暂无任务文本')+'</div>')
  }
  if(tab=='events'){
   const events=s.events.slice().reverse()
@@ -182,6 +182,7 @@ $('detail').onclick=e=>{
  switch(b.dataset.do){
  case 'back':document.body.classList.remove('inspect');break
  case 'copy':send('copy',{text:s.output||s.events.filter(x=>x.type=='message').at(-1)?.text||''});toast('已复制');break
+ case 'promptCopy':send('copy',{text:s.title});toast('已复制全文');break
  case 'id':send('copy',{text:s.id});toast('已复制会话 ID');break
  case 'log':case 'task':send('reveal',{id:selected,kind:b.dataset.do});break
  }
@@ -201,6 +202,9 @@ function smokeTest(){
  if(!document.querySelector('.field'))return false
  document.querySelector('[data-tab="prompt"]').click()
  if(!document.querySelector('.body'))return false
+ const longest=data.sessions.reduce((a,b)=>a.title.length>b.title.length?a:b)
+ selected=longest.id;render()
+ if(longest.title&&$('detail').querySelector('.body').textContent!==longest.title.replace(/\r\n?/g,'\n'))return false
  $('query').value='no-matching-session-9999';render()
  if(document.querySelector('.session'))return false
  $('query').value='';render()
